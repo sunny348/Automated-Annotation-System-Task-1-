@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Generated artifacts / scratch directories
+output/
+input/
+temp.mp4
+*.transcript.json
+*.ocr.json
+
+# Fonts are downloaded into the package on first run
+src/explainer/assets/fonts/*.ttf
+
+# OS
+.DS_Store
+Thumbs.db

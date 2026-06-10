@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Automated Annotation System</title>
+<style>
+  :root {
+    --bg: #0f1117; --panel: #181b24; --border: #2a2f3a; --text: #e6e8ee;
+    --muted: #9aa3b2; --accent: #5b8cff; --accent-2: #3a6bf0;
+    --ok: #36c98f; --err: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  header { padding: 22px 28px; border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+    padding: 24px 28px; max-width: 1280px; margin: 0 auto;
+  }
+  @media (max-width: 920px) { .wrap { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .panel h2 { margin: 0 0 14px; font-size: 15px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  label:first-of-type { margin-top: 0; }
+  input[type=file], select, input[type=number] {
+    width: 100%; background: #11141c; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font: inherit;
+  }
+  textarea {
+    width: 100%; min-height: 320px; background: #11141c; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    font: 13px/1.45 "Cascadia Code", Consolas, monospace; resize: vertical;
+  }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .check input { width: auto; }
+  .check label { margin: 0; }
+  button {
+    margin-top: 18px; width: 100%; background: var(--accent); color: #fff;
+    border: 0; border-radius: 9px; padding: 13px; font: 600 15px/1 inherit;
+    cursor: pointer; transition: background .15s;
+  }
+  button:hover { background: var(--accent-2); }
+  button:disabled { background: #39414f; cursor: not-allowed; }
+  .out { display: none; }
+  .out.show { display: block; }
+  video { width: 100%; border-radius: 10px; background: #000; margin-bottom: 12px; }
+  .dl {
+    display: inline-block; text-decoration: none; background: var(--ok);
+    color: #04221a; font-weight: 600; padding: 10px 16px; border-radius: 8px;
+  }
+  .status { font-size: 13px; margin: 6px 0 12px; }
+  .status.running { color: var(--accent); }
+  .status.done { color: var(--ok); }
+  .status.error { color: var(--err); }
+  .log {
+    background: #0a0c12; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font: 12px/1.5 "Cascadia Code", Consolas, monospace;
+    color: #b9c2d0; max-height: 260px; overflow: auto; white-space: pre-wrap;
+  }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  details { margin-top: 18px; border: 1px solid var(--border); border-radius: 9px;
+    background: #11141c; padding: 0 14px; }
+  details[open] { padding-bottom: 16px; }
+  summary { cursor: pointer; padding: 12px 2px; font-size: 13px; color: var(--muted);
+    user-select: none; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--text); }
+  .spinner {
+    display: inline-block; width: 13px; height: 13px; border: 2px solid #5b8cff44;
+    border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite;
+    vertical-align: -2px; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Automated Annotation System</h1>
+  <p>Upload a slide image + narration audio, describe the on-screen events, and build a synced explainer MP4.</p>
+</header>
+
+<div class="wrap">
+  <form id="form" class="panel" autocomplete="off">
+    <h2>Inputs</h2>
+
+    <label for="image">Slide image (PNG / JPG)</label>
+    <input id="image" name="image" type="file" accept="image/*" required />
+
+    <label for="audio">Narration audio (MP3 / WAV)</label>
+    <input id="audio" name="audio" type="file" accept="audio/*" required />
+
+    <details id="advanced">
+    <summary>⚙ Advanced — storyboard &amp; render settings</summary>
+
+    <label for="solution">solution.json — events &amp; anchor phrases</label>
+    <textarea id="solution" name="solution" spellcheck="false">{{ sample_solution }}</textarea>
+    <div class="hint">Each event names a spoken <b>anchor</b> phrase that times it. The template above is the bundled "distance" example — edit it for your slide.</div>
+
+    <div class="row">
+      <div>
+        <label for="model">Whisper model</label>
+        <select id="model" name="model">
+          <option value="tiny">tiny (fastest)</option>
+          <option value="base" selected>base</option>
+          <option value="small">small</option>
+          <option value="medium">medium</option>
+          <option value="large">large (most accurate)</option>
+        </select>
+      </div>
+      <div>
+        <label for="fps">FPS</label>
+        <input id="fps" name="fps" type="number" min="1" max="60" placeholder="default" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="width">Width (px)</label>
+        <input id="width" name="width" type="number" placeholder="default" />
+      </div>
+      <div>
+        <label for="height">Height (px)</label>
+        <input id="height" name="height" type="number" placeholder="default" />
+      </div>
+    </div>
+
+    <div class="check">
+      <input id="no_dereverb" name="no_dereverb" type="checkbox" />
+      <label for="no_dereverb">Skip WPE dereverb (faster, keeps room echo)</label>
+    </div>
+    </details>
+
+    <button id="submit" type="submit">Build video</button>
+  </form>
+
+  <div class="panel">
+    <h2>Output</h2>
+    <div id="idle" class="hint">The rendered video will appear here. First runs download the Whisper model, so they take longer.</div>
+    <div id="statusBox" class="status"></div>
+    <div id="result" class="out">
+      <video id="player" controls></video>
+      <a id="download" class="dl" href="#">⬇ Download MP4</a>
+    </div>
+    <pre id="log" class="log" style="display:none"></pre>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('form');
+const submit = document.getElementById('submit');
+const statusBox = document.getElementById('statusBox');
+const logEl = document.getElementById('log');
+const result = document.getElementById('result');
+const player = document.getElementById('player');
+const download = document.getElementById('download');
+const idle = document.getElementById('idle');
+let poll = null;
+
+function setStatus(cls, html) {
+  statusBox.className = 'status ' + cls;
+  statusBox.innerHTML = html;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  // Validate JSON client-side for instant feedback.
+  try { JSON.parse(document.getElementById('solution').value); }
+  catch (err) { setStatus('error', 'solution.json is not valid JSON: ' + err.message); return; }
+
+  submit.disabled = true;
+  idle.style.display = 'none';
+  result.classList.remove('show');
+  logEl.style.display = 'block';
+  logEl.textContent = '';
+  setStatus('running', '<span class="spinner"></span>submitting…');
+
+  const fd = new FormData(form);
+  let res, data;
+  try {
+    res = await fetch('/build', { method: 'POST', body: fd });
+    data = await res.json();
+  } catch (err) {
+    setStatus('error', 'Network error: ' + err.message); submit.disabled = false; return;
+  }
+  if (!res.ok) {
+    setStatus('error', data.error || 'Build request failed.'); submit.disabled = false; return;
+  }
+  trackJob(data.job_id);
+});
+
+function trackJob(jobId) {
+  if (poll) clearInterval(poll);
+  poll = setInterval(async () => {
+    let s;
+    try { s = await (await fetch('/status/' + jobId)).json(); }
+    catch { return; }
+
+    logEl.textContent = (s.log || []).join('\n');
+    logEl.scrollTop = logEl.scrollHeight;
+
+    if (s.status === 'running' || s.status === 'queued') {
+      const last = (s.log || []).slice(-1)[0] || s.status;
+      setStatus('running', '<span class="spinner"></span>' + escapeHtml(last));
+    } else if (s.status === 'done') {
+      clearInterval(poll); poll = null; submit.disabled = false;
+      setStatus('done', '✓ ' + escapeHtml(s.title) + ' — ready');
+      const url = '/video/' + jobId;
+      player.src = url + '?t=' + Date.now();
+      download.href = url + '?download=1';
+      result.classList.add('show');
+    } else if (s.status === 'error') {
+      clearInterval(poll); poll = null; submit.disabled = false;
+      setStatus('error', '✗ ' + escapeHtml(s.error || 'Build failed — see log.'));
+    }
+  }, 1200);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>

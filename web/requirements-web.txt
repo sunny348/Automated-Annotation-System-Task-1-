@@ -1,0 +1,2 @@
+# Web frontend (in addition to ../requirements.txt for the pipeline itself)
+flask>=3.0

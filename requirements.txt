@@ -1,0 +1,14 @@
+# Core pipeline
+openai-whisper>=20231117    # speech-to-text with word timestamps
+opencv-python>=4.8          # frame writing / video I/O
+pillow>=10.0                # drawing text, highlights, handwriting
+numpy>=1.24                 # array <-> frame conversion
+easyocr>=1.7                # slide region detection (question/options)
+requests>=2.31             # one-time handwriting-font download
+nara_wpe>=0.0.9             # WPE dereverberation (removes room echo from narration)
+
+# Dev / tests
+pytest>=7.4
+
+# Note: ffmpeg must be installed separately and on PATH (or set EXPLAINER_FFMPEG).
+# openai-whisper pulls in torch automatically.

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "explainer"
+version = "1.0.0"
+description = "Data-driven explainer-video generator: highlight + hand-write a worked solution synced to teacher narration."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai-whisper>=20231117",
+    "opencv-python>=4.8",
+    "pillow>=10.0",
+    "numpy>=1.24",
+    "easyocr>=1.7",
+    "requests>=2.31",
+    "nara_wpe>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "pytest-cov>=4.1"]
+
+[project.scripts]
+explainer = "explainer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Ship the handwriting font with the installed package.
+explainer = ["assets/fonts/*.ttf"]
+
+[tool.pytest.ini_options]
+# "src" lets Python find the explainer package; "." lets tests import from tests/
+pythonpath = ["src", "."]
+testpaths  = ["tests/unit"]
+
+[tool.coverage.run]
+source = ["src/explainer"]
