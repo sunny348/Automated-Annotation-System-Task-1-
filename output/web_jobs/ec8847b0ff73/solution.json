@@ -1,0 +1,79 @@
+{
+  "title": "Distance between two points",
+  "slide": "slide.jpg",
+  "audio": "audio.mp3",
+  "answer_option": "C",
+  "regions": {
+    "write_area": [
+      1080,
+      300,
+      2600,
+      1430
+    ]
+  },
+  "_comment": "Events are listed in the order the teacher narrates them. Each 'anchor' is a phrase actually spoken near that moment; the pipeline aligns it to a real timestamp in the audio. Regions (question/option boxes, write area) are auto-detected by OCR, but can be overridden under 'regions'.",
+  "events": [
+    {
+      "type": "highlight",
+      "target": "question",
+      "anchor": "the question reads as find",
+      "hold": 0.5
+    },
+    {
+      "type": "highlight",
+      "target": "option:A",
+      "anchor": "options are 3 units"
+    },
+    {
+      "type": "highlight",
+      "target": "option:B",
+      "anchor": "4 units"
+    },
+    {
+      "type": "highlight",
+      "target": "option:C",
+      "anchor": "5 units and"
+    },
+    {
+      "type": "highlight",
+      "target": "option:D",
+      "anchor": "6 units"
+    },
+    {
+      "type": "write",
+      "anchor": "distance between 2 points is given",
+      "text": "d = sqrt((x_2-x_1)^2 + (y_2-y_1)^2)"
+    },
+    {
+      "type": "write",
+      "anchor": "we will write as 4 minus 1 whole square",
+      "text": "= sqrt((4-1)^2 + (6-2)^2)"
+    },
+    {
+      "type": "write",
+      "anchor": "under root of 3 square",
+      "text": "= sqrt(3^2 + 4^2)"
+    },
+    {
+      "type": "write",
+      "anchor": "under root of 9 plus 16",
+      "text": "= sqrt(9 + 16)"
+    },
+    {
+      "type": "write",
+      "anchor": "comes out to be under root 25",
+      "text": "= sqrt(25)"
+    },
+    {
+      "type": "write",
+      "anchor": "the answer will be d is equal to 5 units",
+      "text": "= 5 units"
+    },
+    {
+      "type": "circle",
+      "target": "option:C",
+      "anchor": "option number c will be the answer",
+      "hold": 3.0
+    }
+  ]
+}

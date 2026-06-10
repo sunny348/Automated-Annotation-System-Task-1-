@@ -7,7 +7,7 @@ venv/
 .pytest_cache/
 
 # Generated artifacts / scratch directories
-output/
+
 input/
 temp.mp4
 *.transcript.json
